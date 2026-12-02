@@ -46,23 +46,6 @@ open dist/NetPulse.app
 
 > 编译的完整说明（环境要求、`UNIVERSAL=1` 通用版、调试参数、常见问题、改代码指引）见 **[BUILD.md](BUILD.md)**。
 
-## 分享给其他 Mac 用户
-
-- **直接发 app**：把 Release 里的 `NetPulse-1.0.0.zip` 发给对方，对方解压后右键「打开」即可。
-- **发源码**：`NetPulse-1.0.0-source.zip`，对方自己编译出来的产物没有 quarantine 标记，双击直接能开。
-- 系统要求 **macOS 13+**；默认构建是 Apple Silicon，`UNIVERSAL=1 ./build.sh` 会产出 arm64 + x86_64 通用二进制（Intel 未实测）。
-- 不需要任何权限、不联网、不上报数据；只有「登录时启动」会用到 `SMAppService`。
-
-想让对方**双击就能打开、没有任何提示**，需要 Apple Developer Program（$99/年）的 Developer ID 证书：
-
-```bash
-codesign --force --options runtime --timestamp \
-  --sign "Developer ID Application: 你的名字 (TEAMID)" dist/NetPulse.app
-ditto -c -k --keepParent dist/NetPulse.app dist/NetPulse.zip
-xcrun notarytool submit dist/NetPulse.zip --apple-id <你的邮箱> --team-id <TEAMID> --password <专用密码> --wait
-xcrun stapler staple dist/NetPulse.app
-```
-
 ## 使用
 
 - **点菜单栏文字**：打开面板；点面板外面关闭（面板宽度和菜单栏那块同样固定，不会跳）。
@@ -129,7 +112,7 @@ NetPulse/
 
 ## 已知限制
 
-- 未做开发者签名与公证，首次打开需要右键「打开」（或 `xattr -dr com.apple.quarantine`），详见「分享给其他 Mac 用户」。
+- 未做开发者签名与公证，首次打开需要右键「打开」（或 `xattr -dr com.apple.quarantine`）。
 - 「登录时启动」依赖 `SMAppService`，app 必须放在 `/Applications`（或者被系统认可的安装位置）。
 - 网速是整机合计，不区分进程；也不统计 `lo0` 本机回环流量。
 - 菜单栏为了紧凑没有放图标（图标在面板左上角），固定 80pt 内容宽度；5 位数以上（如 `102400K`）会自动缩字号，保证不撑宽。

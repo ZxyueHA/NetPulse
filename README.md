@@ -1,5 +1,9 @@
 # NetPulse · macOS 菜单栏网速监控
 
+[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-blue)](https://www.apple.com/macos/)
+[![Swift 5.9](https://img.shields.io/badge/Swift-5.9-orange)](https://swift.org)
+[![License MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 常驻菜单栏的原生小工具：菜单栏两行显示 ↓/↑ 网速和 CPU / 内存百分比，点开看更细的占用数值和本次累计流量。
 纯 SwiftUI 实现，不联网、不上报数据、不需要任何系统权限。
 
@@ -43,6 +47,8 @@ open /Applications/NetPulse.app
 > 本项目没有开发者证书，ad-hoc 签名只适合自己用；要分发给别人需要自行签名 + 公证。
 
 ## 分发给其他 Mac 用户
+
+GitHub Releases 里附了 `NetPulse-1.0.0.zip`（可直接发给别人）和 `NetPulse-1.0.0-source.zip`（源码包）。
 
 这版是 **ad-hoc 签名**（没有开发者证书、没有公证），别人拿到后能跑，但首次会被 Gatekeeper 拦一下：
 
@@ -108,6 +114,7 @@ dist/NetPulse.app/Contents/MacOS/NetPulse --dump
 NetPulse/
 ├── Package.swift                 # Swift Package（macOS 13+，可执行产物）
 ├── build.sh                      # 编译 + 组装 .app + ad-hoc 签名
+├── BUILD.md                      # 从源码编译 / 调试 / 常见问题详解
 ├── Sources/NetPulse/
 │   ├── NetPulseApp.swift         # @main、应用代理、调试入口
 │   ├── StatsMonitor.swift        # 采样中枢：定时器、速率计算、设置持久化
@@ -121,12 +128,13 @@ NetPulse/
 │   ├── Info.plist                # LSUIElement=YES（纯菜单栏应用）、图标、版本
 │   └── AppIcon.icns              # 由 tools/make_icon.py 生成
 ├── tools/make_icon.py            # 用 Pillow 画图标 → icns
-└── docs/                         # README 截图
+├── LICENSE                       # MIT
+└── docs/                         # README 截图 + Release Notes
 ```
 
 ## 已知限制
 
-- 未做开发者签名与公证，只适合本机自用。
+- 未做开发者签名与公证，首次打开需要右键「打开」（或 `xattr -dr com.apple.quarantine`），详见「分发给其他 Mac 用户」。
 - 「登录时启动」依赖 `SMAppService`，app 必须放在 `/Applications`（或者被系统认可的安装位置）。
 - 网速是整机合计，不区分进程；也不统计 `lo0` 本机回环流量。
 - 菜单栏为了紧凑没有放图标（图标在面板左上角），固定 80pt 内容宽度；5 位数以上（如 `102400K`）会自动缩字号，保证不撑宽。
@@ -139,3 +147,7 @@ NetPulse/
 UNIVERSAL=1 ./build.sh        # 通用版（Intel + Apple Silicon）
 python3 tools/make_icon.py     # 重新生成图标（需要 pip install pillow）
 ```
+
+## 许可
+
+[MIT](LICENSE) © 2026 NetPulse contributors。可自由使用、修改、再分发（保留版权声明）。

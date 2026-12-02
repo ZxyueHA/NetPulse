@@ -2,7 +2,9 @@
 
 本文给「下载源码、自己编译」的人看。跟着做大约 3 分钟，编译 1 分钟左右。
 
-> 已在**只装了 Command Line Tools（没有完整 Xcode、没有 Apple 开发者账号）**的 Apple Silicon Mac 上从零验证通过：解压 → `./build.sh` → 双击运行。
+> **只是想用、不想编译？** 直接到 [Releases](https://github.com/ZxyueHA/NetPulse/releases/latest) 下载 `NetPulse-1.0.0.zip` 解压运行即可，不需要看本文。
+>
+> 已在**只装了 Command Line Tools（没有完整 Xcode、没有 Apple 开发者账号）**的 Apple Silicon Mac 上从零验证通过：clone / 解压 → `./build.sh` → 双击运行。
 > 自己编译出来的 app **没有 quarantine 标记，双击不会触发 Gatekeeper 拦截**，也不需要签名或公证。
 
 ---
@@ -32,12 +34,12 @@ swift --version     # 能打印 Apple Swift version 即可
 
 ---
 
-## 2. 三步编译
+## 2. 获取源码并编译（三步）
 
 ```bash
-# 1) 解压（得到的目录里应该有 Package.swift 和 build.sh）
-unzip NetPulse-1.0.0-source.zip
-cd NetPulse
+# 1) 拿源码，任选一种：
+git clone https://github.com/ZxyueHA/NetPulse.git && cd NetPulse
+# 或者：下载 Release 里的 NetPulse-1.0.0-source.zip，解压后 cd NetPulse
 
 # 2) 编译 + 组装 .app（release，约 40–60 秒）
 ./build.sh
@@ -217,3 +219,9 @@ NetPulse/
 本项目采用 [MIT](LICENSE) 协议，可自由使用、修改、分发（保留版权声明）。版权声明写的是
 「NetPulse contributors」，如果这是你个人的项目，把 `LICENSE` 第一行改成自己的名字 / 昵称即可。
 如果更希望带专利授权，可以换成 Apache-2.0，同样只需替换 `LICENSE` 文件并更新 README 的许可一节。
+
+---
+
+## 反馈
+
+编译或使用中遇到问题，欢迎开 [Issue](https://github.com/ZxyueHA/NetPulse/issues)（附上 macOS 版本、芯片型号和报错原文）。

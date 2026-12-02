@@ -24,41 +24,36 @@
 - **暂停监控**：底栏暂停按钮，暂停时不再采样
 - 深浅色自适应、隐藏 Dock 图标（纯菜单栏应用）
 
-## 快速开始
+## 下载与安装
 
-要求：macOS 13 或更高；命令行工具 `xcode-select --install`（有 Xcode 也行）。
+### 方式一：下载现成 app（推荐）
 
-```bash
-./build.sh                  # 编译 + 组装 dist/NetPulse.app（ad-hoc 签名）
-open dist/NetPulse.app      # 直接运行，菜单栏右侧会出现两行文字
-```
+1. 打开 [Releases](https://github.com/ZxyueHA/NetPulse/releases/latest)，下载 `NetPulse-1.0.0.zip`
+2. 解压，把 `NetPulse.app` 拖进「应用程序」
+3. 首次打开：在「访达」里**右键 →「打开」**（app 没有开发者签名，会被 Gatekeeper 拦一次，只需要这一次）
+4. 菜单栏出现两行数字就启动完成；想开机自启，在齿轮菜单里打开「登录时启动」
 
-> 从源码编译的完整说明（环境要求、调试参数、常见问题、改代码指引）见 **[BUILD.md](BUILD.md)**。
-
-想让它出现在启动台、并支持「登录时启动」，装进「应用程序」：
+### 方式二：从源码编译
 
 ```bash
-cp -R dist/NetPulse.app /Applications/
-open /Applications/NetPulse.app
+git clone https://github.com/ZxyueHA/NetPulse.git
+cd NetPulse
+./build.sh
+open dist/NetPulse.app
 ```
 
-> 首次打开若被 Gatekeeper 拦下：在「访达」里右键 →「打开」，或执行
-> `xattr -dr com.apple.quarantine /Applications/NetPulse.app`。
-> 本项目没有开发者证书，ad-hoc 签名只适合自己用；要分发给别人需要自行签名 + 公证。
+要求 macOS 13+ 和命令行工具（`xcode-select --install`，不需要完整 Xcode）。也可以不 clone，直接下载 Release 里的 `NetPulse-1.0.0-source.zip` 源码包，解压后同样执行 `./build.sh`。
 
-## 分发给其他 Mac 用户
+> 编译的完整说明（环境要求、`UNIVERSAL=1` 通用版、调试参数、常见问题、改代码指引）见 **[BUILD.md](BUILD.md)**。
 
-GitHub Releases 里附了 `NetPulse-1.0.0.zip`（可直接发给别人）和 `NetPulse-1.0.0-source.zip`（源码包）。
+## 分享给其他 Mac 用户
 
-这版是 **ad-hoc 签名**（没有开发者证书、没有公证），别人拿到后能跑，但首次会被 Gatekeeper 拦一下：
+- **直接发 app**：把 Release 里的 `NetPulse-1.0.0.zip` 发给对方，对方解压后右键「打开」即可。
+- **发源码**：`NetPulse-1.0.0-source.zip`，对方自己编译出来的产物没有 quarantine 标记，双击直接能开。
+- 系统要求 **macOS 13+**；默认构建是 Apple Silicon，`UNIVERSAL=1 ./build.sh` 会产出 arm64 + x86_64 通用二进制（Intel 未实测）。
+- 不需要任何权限、不联网、不上报数据；只有「登录时启动」会用到 `SMAppService`。
 
-- 解压后**右键 →「打开」**，或在终端执行一次
-  `xattr -dr com.apple.quarantine /Applications/NetPulse.app`，之后正常双击。
-- 如果对方是**下载源码自己编译**（见下），产物没有 quarantine 标记，双击直接就能开，不需要上面的右键 / xattr 步骤。
-- 系统要求 **macOS 13+**；默认构建是 Apple Silicon，`UNIVERSAL=1 ./build.sh` 会产出 arm64 + x86_64 通用二进制（Intel 也能跑，但 Intel 上没实测过）。
-- 不需要任何权限、不联网、不上报数据，只读系统网卡计数和 CPU/内存统计；只有「登录时启动」会用到 `SMAppService`。
-
-想让别人**双击就能打开、没有任何提示**，需要 Apple Developer Program（$99/年）的 Developer ID 证书，然后：
+想让对方**双击就能打开、没有任何提示**，需要 Apple Developer Program（$99/年）的 Developer ID 证书：
 
 ```bash
 codesign --force --options runtime --timestamp \
@@ -134,7 +129,7 @@ NetPulse/
 
 ## 已知限制
 
-- 未做开发者签名与公证，首次打开需要右键「打开」（或 `xattr -dr com.apple.quarantine`），详见「分发给其他 Mac 用户」。
+- 未做开发者签名与公证，首次打开需要右键「打开」（或 `xattr -dr com.apple.quarantine`），详见「分享给其他 Mac 用户」。
 - 「登录时启动」依赖 `SMAppService`，app 必须放在 `/Applications`（或者被系统认可的安装位置）。
 - 网速是整机合计，不区分进程；也不统计 `lo0` 本机回环流量。
 - 菜单栏为了紧凑没有放图标（图标在面板左上角），固定 80pt 内容宽度；5 位数以上（如 `102400K`）会自动缩字号，保证不撑宽。
@@ -142,11 +137,13 @@ NetPulse/
 ## 开发
 
 ```bash
-./build.sh                    # 默认 release，产物在 dist/NetPulse.app
+./build.sh                    # release 构建 → dist/NetPulse.app
 ./build.sh debug              # debug 构建
 UNIVERSAL=1 ./build.sh        # 通用版（Intel + Apple Silicon）
 python3 tools/make_icon.py     # 重新生成图标（需要 pip install pillow）
 ```
+
+代码结构、调试参数、常见问题见 [BUILD.md](BUILD.md)。欢迎 Issue / PR：<https://github.com/ZxyueHA/NetPulse/issues>
 
 ## 许可
 
